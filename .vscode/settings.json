@@ -1,0 +1,10 @@
+{
+  "rust-analyzer.linkedProjects": ["./src-tauri/Cargo.toml"],
+  "python.defaultInterpreterPath": "${workspaceFolder}/python_worker/.venv/Scripts/python.exe",
+  "python.terminal.activateEnvironment": true,
+  "files.watcherExclude": {
+    "**/src-tauri/target/**": true,
+    "**/python_worker/.venv/**": true,
+    "**/node_modules/**": true
+  }
+}

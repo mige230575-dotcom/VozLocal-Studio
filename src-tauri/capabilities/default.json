@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permisos principales para VozLocal Studio",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

@@ -1,0 +1,16 @@
+﻿node_modules/
+dist/
+models/
+vozlocal_data/
+src-tauri/target/
+python_worker/.venv/
+python_worker/__pycache__/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.onnx
+*.wav
+*.mp3
+*.mp4
+*.sqlite

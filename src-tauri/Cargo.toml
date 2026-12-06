@@ -1,0 +1,25 @@
+[package]
+name = "vozlocal-studio"
+version = "1.0.0"
+description = "VozLocal Studio - Clonacion y Sintesis Vocal Offline en Espanol"
+authors = ["Estudiante Ingenieria en Sistemas"]
+edition = "2021"
+
+[lib]
+name = "vozlocal_studio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.0.2", features = [] }
+
+[dependencies]
+tauri = { version = "2.1.0", features = [] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.41", features = ["full"] }
+axum = "0.7.7"
+sqlx = { version = "0.8.2", features = ["runtime-tokio", "sqlite"] }
+reqwest = { version = "0.12.9", features = ["json"] }
+uuid = { version = "1.11", features = ["v4"] }
+chrono = "0.4.38"
+base64 = "0.22.1"

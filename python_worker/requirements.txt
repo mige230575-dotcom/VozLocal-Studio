@@ -1,0 +1,15 @@
+fastapi==0.115.5
+uvicorn==0.32.1
+numpy==1.26.4
+scipy==1.14.1
+soundfile==0.12.1
+num2words==0.5.13
+pypdf==5.1.0
+ebooklib==0.18
+beautifulsoup4==4.12.3
+faster-whisper==1.1.0
+argostranslate==1.9.6
+coqui-tts==0.24.3
+torch==2.4.1
+torchaudio==2.4.1
+requests==2.32.3
