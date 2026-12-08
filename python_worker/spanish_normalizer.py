@@ -3,22 +3,54 @@ import numpy as np
 from num2words import num2words
 
 ABREVIATURAS_ES = {
-    r"\bDr\.": "Doctor", r"\bDra\.": "Doctora", r"\bSr\.": "Señor", r"\bSra\.": "Señora",
-    r"\bSrta\.": "Señorita", r"\bIng\.": "Ingeniero", r"\bLic\.": "Licenciado",
-    r"\bProf\.": "Profesor", r"\bGral\.": "General", r"\bAv\.": "Avenida",
-    r"\bBlvd\.": "Bulevar", r"\bNúm\.": "Número", r"\bNo\.": "Número",
-    r"\bPág\.": "Página", r"\bTel\.": "Teléfono", r"\betc\.": "etcétera",
-    r"\bvs\.": "versus", r"\bEE\.?\s?UU\.?": "Estados Unidos",
-    r"\bCDMX\b": "Ciudad de México", r"\bIA\b": "inteligencia artificial",
-    r"\bCPU\b": "ce pe u", r"\bGPU\b": "ge pe u", r"\bAPI\b": "a pe i", r"\bMCP\b": "eme ce pe",
+    r"\bDr\.": "Doctor",
+    r"\bDra\.": "Doctora",
+    r"\bSr\.": "Señor",
+    r"\bSra\.": "Señora",
+    r"\bSrta\.": "Señorita",
+    r"\bIng\.": "Ingeniero",
+    r"\bLic\.": "Licenciado",
+    r"\bProf\.": "Profesor",
+    r"\bGral\.": "General",
+    r"\bAv\.": "Avenida",
+    r"\bBlvd\.": "Bulevar",
+    r"\bNúm\.": "Número",
+    r"\bNo\.": "Número",
+    r"\bPág\.": "Página",
+    r"\bTel\.": "Teléfono",
+    r"\betc\.": "etcétera",
+    r"\bvs\.": "versus",
+    r"\bEE\.?\s?UU\.?": "Estados Unidos",
+    r"\bCDMX\b": "Ciudad de México",
+    r"\bIA\b": "inteligencia artificial",
+    r"\bTTS\b": "te te ese",
+    r"\bCPU\b": "ce pe u",
+    r"\bGPU\b": "ge pe u",
+    r"\bAPI\b": "a pe i",
+    r"\bMCP\b": "eme ce pe",
+    r"\bPDF\b": "pe de efe",
+    r"\bEPUB\b": "e pub",
 }
 
 MESES_ES = [
-    "", "enero", "febrero", "marzo", "abril", "mayo", "junio",
-    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+    "",
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
 ]
 
+
 def normalizar_texto_espanol(texto: str) -> str:
+    """Expande abreviaturas, siglas, fechas, monedas, porcentajes y números en español."""
     t = texto.strip()
     for patron, reemplazo in ABREVIATURAS_ES.items():
         t = re.sub(patron, reemplazo, t)
@@ -36,7 +68,11 @@ def normalizar_texto_espanol(texto: str) -> str:
         simbolo = match.group(1)
         entero = int(match.group(2).replace(",", ""))
         centavos = match.group(3)
-        unidad = ("peso" if entero == 1 else "pesos") if simbolo == "$" else ("euro" if entero == 1 else "euros")
+        unidad = (
+            ("peso" if entero == 1 else "pesos")
+            if simbolo == "$"
+            else ("euro" if entero == 1 else "euros")
+        )
         res = f"{num2words(entero, lang='es')} {unidad}"
         if centavos and int(centavos) > 0:
             res += f" con {num2words(int(centavos), lang='es')} centavos"
@@ -47,7 +83,7 @@ def normalizar_texto_espanol(texto: str) -> str:
     def reemplazar_porcentaje(match):
         num_str = match.group(1).replace(",", ".")
         if "." in num_str:
-            p1, p2 = num_str.split(".")
+            p1, p2 = num_str.split(".", 1)
             return f"{num2words(int(p1), lang='es')} punto {num2words(int(p2), lang='es')} por ciento"
         return f"{num2words(int(num_str), lang='es')} por ciento"
 
@@ -67,7 +103,12 @@ def normalizar_texto_espanol(texto: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
-def segmentar_prosodico(texto: str, max_chars: int = 250) -> list[str]:
+# Alias de compatibilidad para importaciones en inglés
+normalize_spanish_text = normalizar_texto_espanol
+
+
+def segmentar_prosodico(texto: str, max_chars: int = 240) -> list[str]:
+    """Divide textos largos respetando puntuación fuerte y comas para evitar cortes."""
     oraciones = re.split(r"(?<=[.?!;])\s+", texto.strip())
     fragmentos: list[str] = []
     for oracion in oraciones:
@@ -97,7 +138,13 @@ def segmentar_prosodico(texto: str, max_chars: int = 250) -> list[str]:
     return fragmentos
 
 
-def unir_con_crossfade(segmentos_audio: list[np.ndarray], sample_rate: int = 24000, crossfade_ms: int = 30, pausa_ms: int = 300) -> np.ndarray:
+def unir_con_crossfade(
+    segmentos_audio: list[np.ndarray],
+    sample_rate: int = 24000,
+    crossfade_ms: int = 30,
+    pausa_ms: int = 300,
+) -> np.ndarray:
+    """Concatena segmentos de audio con silencio natural y fundido cruzado lineal."""
     if not segmentos_audio:
         return np.zeros(int(sample_rate * 0.2), dtype=np.float32)
     if len(segmentos_audio) == 1:
@@ -109,7 +156,7 @@ def unir_con_crossfade(segmentos_audio: list[np.ndarray], sample_rate: int = 240
 
     for seg in segmentos_audio[1:]:
         bloque = np.concatenate([silencio, seg.astype(np.float32)])
-        if len(resultado) > cf_samples and len(bloque) > cf_samples:
+        if len(resultado) > cf_samples and len(bloque) > cf_samples and cf_samples > 0:
             fade_out = np.linspace(1.0, 0.0, cf_samples, dtype=np.float32)
             fade_in = np.linspace(0.0, 1.0, cf_samples, dtype=np.float32)
             solapado = (resultado[-cf_samples:] * fade_out) + (bloque[:cf_samples] * fade_in)
